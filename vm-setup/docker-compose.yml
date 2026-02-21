@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  my-next-backend:
+    container_name: backend-server
+    image: backend:1.0
+    restart: unless-stopped
+    environment:
+      - MONGODB_URI=mongodb+srv://wad_01_admin:1166@wad-01.byqypzn.mongodb.net/?retryWrites=true&w=majority
+      - JWT_SECRET=myjwtsecret
+      - ADMIN_SETUP_PASS=1166
+    networks:
+      - app-network
+
+  my-react-frontend:
+    container_name: frontend-server
+    image: frontend:1.0
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  nginx:
+    container_name: nginx
+    image: jonasal/nginx-certbot:latest
+    restart: unless-stopped
+    env_file:
+      - nginx-certbot.env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - nginx_secrets:/etc/letsencrypt
+      - next_user_profile_images:/var/www/html/public/profile-images
+      - ./user_conf.d:/etc/nginx/user_conf.d
+    networks:
+      - app-network
+
+volumes:
+  nginx_secrets:
+  next_user_profile_images:
+
+networks:
+  app-network:
+    driver: bridge
